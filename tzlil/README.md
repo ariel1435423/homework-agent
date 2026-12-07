@@ -31,8 +31,8 @@ Tzlil הוא פרויקט עצמאי ואינו קשור ל‑Spotify.
 
 1. נכנסים ל‑<https://github.com/ariel1435423/homework-agent/actions/workflows/tzlil.yml> (צריך להיות מחובר ל‑GitHub).
 2. לוחצים על ההרצה העליונה ברשימה.
-3. גוללים למטה עד **Artifacts** ומורידים את **Tzlil-Windows** (או `Tzlil-macOS` / `Tzlil-Linux`).
-   אם הקובץ של המערכת שלך חסר שם, הבנייה שלה נכשלה או עדיין רצה — לוחצים **Re-run failed jobs** למעלה, או בוחרים הרצה קודמת.
+3. גוללים למטה עד **Artifacts** ומורידים את **Tzlil-Windows** (או `Tzlil-Linux`).
+   אם הקובץ חסר שם, הבנייה עדיין רצה או נכשלה — בוחרים הרצה קודמת.
 4. פותחים את קובץ ה‑zip שירד ומעבירים את `Tzlil.exe` לתיקייה קבועה, למשל `C:\Tzlil`.
 5. לחיצה כפולה על `Tzlil.exe`.
    בפעם הראשונה Windows עשוי להציג "Windows protected your PC" כי הקובץ לא חתום דיגיטלית:
@@ -40,7 +40,8 @@ Tzlil הוא פרויקט עצמאי ואינו קשור ל‑Spotify.
 
 רוצים קיצור דרך? קליק ימני על `Tzlil.exe` ← **Show more options** ← **Send to** ← **Desktop (create shortcut)**.
 
-> ב‑macOS: אחרי החילוץ מריצים פעם אחת בטרמינל `chmod +x Tzlil && xattr -d com.apple.quarantine Tzlil` ואז `./Tzlil`.
+> ב‑macOS: גרסת ה‑Mac לא נבנית אוטומטית בכל עדכון. באותו עמוד לוחצים **Run workflow**, מחכים שההרצה תסתיים ומורידים את `Tzlil-macOS` (או בונים מהמקור, ראו למטה).
+> אחרי החילוץ מריצים פעם אחת בטרמינל `chmod +x Tzlil && xattr -d com.apple.quarantine Tzlil` ואז `./Tzlil`.
 > ב‑Linux: `chmod +x tzlil && ./tzlil` (נדרשת ספריית ALSA, שקיימת כמעט בכל הפצה).
 
 ### שלב 2 — ליצור "מפתח אפליקציה" בספוטיפיי (פעם אחת, שתי דקות)
