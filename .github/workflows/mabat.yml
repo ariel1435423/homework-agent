@@ -1,0 +1,101 @@
+name: Mabat
+
+# Builds the Mabat video player and attaches a ready-to-run download for each
+# operating system to the workflow run.
+#
+# The Windows download is complete: next to Mabat.exe it carries the helper
+# programs Mabat drives (mpv plays the video, yt-dlp finds it, deno is the
+# small JavaScript engine yt-dlp needs for YouTube). On Linux and macOS those
+# come from the system's package manager instead.
+#
+# Every push builds Windows and Linux. The macOS build runs only when the
+# workflow is started by hand ("Run workflow"): GitHub's hosted macOS
+# machines are often unavailable, and a build that never gets a machine
+# would mark every push as failed.
+
+on:
+  push:
+    paths:
+      - "mabat/**"
+      - ".github/workflows/mabat.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: mabat-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["windows-latest", "ubuntu-latest", "macos-latest"]' || '["windows-latest", "ubuntu-latest"]') }}
+    defaults:
+      run:
+        working-directory: mabat
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Update Rust
+        run: rustup update stable && rustup default stable
+
+      - name: Install Linux libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libssl-dev pkg-config
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: mabat
+
+      - name: Test
+        run: cargo test --locked
+
+      - name: Build
+        run: cargo build --release --locked
+
+      - name: Package
+        run: |
+          mkdir -p dist
+          case "$RUNNER_OS" in
+            Windows) cp target/release/mabat.exe dist/Mabat.exe ;;
+            macOS) cp target/release/mabat dist/Mabat ;;
+            *) cp target/release/mabat dist/mabat ;;
+          esac
+          cp README.md dist/README.md
+
+      # The helper programs are fetched from their own official releases, so the
+      # download always carries current versions.
+      - name: Add mpv, yt-dlp and deno (Windows)
+        if: runner.os == 'Windows'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dist/bin fetched
+          gh release download --repo yt-dlp/yt-dlp --pattern 'yt-dlp.exe' --dir dist/bin
+          gh release download --repo denoland/deno --pattern 'deno-x86_64-pc-windows-msvc.zip' --dir fetched
+          # The plain x86_64 build ("mpv-x86_64-2026…"), which runs on every 64-bit PC.
+          gh release download --repo shinchiro/mpv-winbuild-cmake --pattern 'mpv-x86_64-2*.7z' --dir fetched
+          7z x -y -ofetched/deno fetched/deno-x86_64-pc-windows-msvc.zip
+          7z x -y -ofetched/mpv fetched/mpv-x86_64-2*.7z
+          cp fetched/deno/deno.exe dist/bin/
+          cp fetched/mpv/mpv.exe dist/bin/
+          cp fetched/mpv/*.dll dist/bin/ 2>/dev/null || true
+          cp THIRD-PARTY.md dist/bin/
+          # Make sure each one really starts.
+          dist/bin/mpv.exe --version | head -n 1
+          dist/bin/yt-dlp.exe --version
+          dist/bin/deno.exe --version | head -n 1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mabat-${{ runner.os }}
+          path: mabat/dist/
+          if-no-files-found: error

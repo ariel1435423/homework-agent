@@ -1,0 +1,41 @@
+[package]
+name = "mabat"
+version = "0.1.0"
+edition = "2024"
+description = "Mabat - a small, fast desktop video player that hands playback to mpv"
+license = "MIT"
+publish = false
+
+[dependencies]
+eframe = { version = "0.38", default-features = false, features = [
+    "glow",
+    "default_fonts",
+    "system_fonts",
+    "x11",
+    "wayland",
+] }
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "macros", "net", "io-util", "process"] }
+reqwest = { version = "0.12", default-features = false, features = ["native-tls", "gzip"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+roxmltree = "0.20"
+sha2 = "0.10"
+dirs = "6"
+log = "0.4"
+open = "5"
+
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+souvlaki = { version = "0.9", default-features = false }
+raw-window-handle = "0.6"
+display-info = "0.5"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+
+# Fast-enough image scaling even in debug builds.
+[profile.dev.package."*"]
+opt-level = 2
