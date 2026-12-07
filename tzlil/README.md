@@ -30,8 +30,9 @@ Tzlil הוא פרויקט עצמאי ואינו קשור ל‑Spotify.
 ### שלב 1 — להוריד את התוכנה
 
 1. נכנסים ל‑<https://github.com/ariel1435423/homework-agent/actions/workflows/tzlil.yml> (צריך להיות מחובר ל‑GitHub).
-2. לוחצים על ההרצה העליונה שמסומנת ב‑✓ ירוק.
+2. לוחצים על ההרצה העליונה ברשימה.
 3. גוללים למטה עד **Artifacts** ומורידים את **Tzlil-Windows** (או `Tzlil-macOS` / `Tzlil-Linux`).
+   אם הקובץ של המערכת שלך חסר שם, הבנייה שלה נכשלה או עדיין רצה — לוחצים **Re-run failed jobs** למעלה, או בוחרים הרצה קודמת.
 4. פותחים את קובץ ה‑zip שירד ומעבירים את `Tzlil.exe` לתיקייה קבועה, למשל `C:\Tzlil`.
 5. לחיצה כפולה על `Tzlil.exe`.
    בפעם הראשונה Windows עשוי להציג "Windows protected your PC" כי הקובץ לא חתום דיגיטלית:
