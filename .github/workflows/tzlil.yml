@@ -1,0 +1,79 @@
+name: Tzlil
+
+# Builds the Tzlil desktop player and attaches a ready-to-run download
+# for each operating system to the workflow run.
+
+on:
+  push:
+    paths:
+      - "tzlil/**"
+      - ".github/workflows/tzlil.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: tzlil-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            os: windows-latest
+            artifact: Tzlil-Windows
+            binary: tzlil.exe
+            packaged: Tzlil.exe
+          - name: macOS
+            os: macos-latest
+            artifact: Tzlil-macOS
+            binary: tzlil
+            packaged: Tzlil
+          - name: Linux
+            os: ubuntu-latest
+            artifact: Tzlil-Linux
+            binary: tzlil
+            packaged: tzlil
+    defaults:
+      run:
+        working-directory: tzlil
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Update Rust
+        run: rustup update stable && rustup default stable
+
+      - name: Install Linux libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libssl-dev pkg-config
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: tzlil
+
+      - name: Test
+        run: cargo test --locked
+
+      - name: Build
+        run: cargo build --release --locked
+
+      - name: Package
+        run: |
+          mkdir -p dist
+          cp "target/release/${{ matrix.binary }}" "dist/${{ matrix.packaged }}"
+          cp README.md dist/README.md
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: tzlil/dist/
+          if-no-files-found: error
